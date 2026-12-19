@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Zero</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;padding:24px;background:var(--tg-theme-bg-color,#0f172a);color:var(--tg-theme-text-color,#f8fafc);text-align:center}
+a.btn{display:inline-block;margin:8px;padding:14px 22px;border-radius:12px;background:var(--tg-theme-button-color,#229ed9);color:var(--tg-theme-button-text-color,#fff);text-decoration:none;font-weight:700}
+iframe{width:100%;height:70vh;border:0;border-radius:12px;background:#fff;margin-top:16px}
+.small{opacity:.8;font-size:14px;line-height:1.5}
+</style>
+</head>
+<body>
+<h1>Agent Zero</h1>
+<p>Telegram Web App for <a href="https://t.me/Alienspacecraftbot">@Alienspacecraftbot</a></p>
+<p><a class="btn" href="https://ideal-trout-qvxjg6qpp6vpf9vg5-5080.app.github.dev/">Open Agent Zero</a></p>
+<iframe title="Agent Zero" src="https://ideal-trout-qvxjg6qpp6vpf9vg5-5080.app.github.dev/"></iframe>
+<p class="small">If the frame is blank or shows 404, the Agent Zero Codespace (ideal trout, port 5080) is stopped or its port is private. Start that Codespace and make port 5080 public, then reopen this app. Bot: https://t.me/Alienspacecraftbot</p>
+<script>
+var tg=window.Telegram&&window.Telegram.WebApp;
+if(tg){tg.ready();tg.expand();if(tg.MainButton){tg.MainButton.setText('Open Agent Zero');tg.MainButton.show();tg.MainButton.onClick(function(){tg.openLink('https://ideal-trout-qvxjg6qpp6vpf9vg5-5080.app.github.dev/');});}}
+</script>
+</body>
+</html>
