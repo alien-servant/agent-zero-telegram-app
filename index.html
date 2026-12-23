@@ -2,25 +2,188 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Agent Zero</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-body{font-family:system-ui,sans-serif;margin:0;padding:24px;background:var(--tg-theme-bg-color,#0f172a);color:var(--tg-theme-text-color,#f8fafc);text-align:center}
-a.btn{display:inline-block;margin:8px;padding:14px 22px;border-radius:12px;background:var(--tg-theme-button-color,#229ed9);color:var(--tg-theme-button-text-color,#fff);text-decoration:none;font-weight:700}
-iframe{width:100%;height:70vh;border:0;border-radius:12px;background:#fff;margin-top:16px}
-.small{opacity:.8;font-size:14px;line-height:1.5}
+:root{
+  --bg:var(--tg-theme-bg-color,#0f172a);
+  --text:var(--tg-theme-text-color,#f8fafc);
+  --hint:var(--tg-theme-hint-color,#94a3b8);
+  --btn:var(--tg-theme-button-color,#229ed9);
+  --btn-text:var(--tg-theme-button-text-color,#ffffff);
+  --bar-h:52px;
+  --app-h:100dvh;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;padding:0;overscroll-behavior:none}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:var(--bg);color:var(--text);
+  height:var(--app-h);width:100vw;overflow:hidden;position:fixed;inset:0;
+  display:flex;flex-direction:column;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  padding-left:env(safe-area-inset-left,0px);
+  padding-right:env(safe-area-inset-right,0px);
+}
+#bar{
+  flex:0 0 auto;height:var(--bar-h);display:flex;align-items:center;gap:8px;
+  padding:2px 8px;background:var(--bg);
+  transition:margin-top .25s ease,opacity .25s ease;
+}
+#bar.hidden{margin-top:calc(-1 * var(--bar-h) - env(safe-area-inset-top,0px));opacity:0;pointer-events:none}
+#bar .title{flex:1 1 auto;font-weight:800;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:6px}
+#bar button,#bar a.btn{
+  flex:0 0 auto;min-width:48px;min-height:48px;padding:0 14px;
+  display:inline-flex;align-items:center;justify-content:center;
+  border:0;border-radius:12px;background:var(--btn);color:var(--btn-text);
+  font:inherit;font-weight:700;font-size:15px;text-decoration:none;cursor:pointer;touch-action:manipulation;
+}
+#bar button.ghost{background:transparent;color:var(--text);border:1px solid var(--hint)}
+#showbar{
+  position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);right:8px;z-index:30;
+  min-width:48px;min-height:48px;border-radius:999px;border:1px solid var(--hint);
+  background:var(--bg);color:var(--text);font:inherit;font-weight:800;font-size:18px;
+  display:none;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;opacity:.92;
+}
+#showbar.on{display:inline-flex}
+#stage{flex:1 1 auto;position:relative;min-height:0;width:100%}
+iframe#app{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#fff}
+#loading,#fallback{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:14px;text-align:center;padding:24px;background:var(--bg);color:var(--text);z-index:10;
+}
+#fallback{display:none;z-index:20}
+#loading .spin{width:44px;height:44px;border-radius:50%;border:5px solid var(--hint);border-top-color:var(--btn);animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#loading p,#fallback p{margin:0;font-size:16px;line-height:1.5;max-width:34em}
+#fallback .small,#loading .small{color:var(--hint);font-size:14px}
+.bigbtn{
+  min-height:56px;min-width:min(88vw,340px);padding:14px 22px;border:0;border-radius:14px;
+  background:var(--btn);color:var(--btn-text);font:inherit;font-weight:800;font-size:17px;
+  text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;
+}
+.bigbtn.ghost{background:transparent;color:var(--text);border:1px solid var(--hint)}
 </style>
 </head>
 <body>
-<h1>Agent Zero</h1>
-<p>Telegram Web App for <a href="https://t.me/Alienspacecraftbot">@Alienspacecraftbot</a></p>
-<p><a class="btn" href="https://ideal-trout-qvxjg6qpp6vpf9vg5-5080.app.github.dev/">Open Agent Zero</a></p>
-<iframe title="Agent Zero" src="https://ideal-trout-qvxjg6qpp6vpf9vg5-5080.app.github.dev/"></iframe>
-<p class="small">If the frame is blank or shows 404, the Agent Zero Codespace (ideal trout, port 5080) is stopped or its port is private. Start that Codespace and make port 5080 public, then reopen this app. Bot: https://t.me/Alienspacecraftbot</p>
+<header id="bar">
+  <div class="title">Agent Zero</div>
+  <button id="reload" type="button" aria-label="Reload Agent Zero">↻ Reload</button>
+  <a class="btn" id="openDirect" href="https://ideal-trout-qvxjg6qpp6vpf9vg5-5080.app.github.dev/" target="_blank" rel="noopener">Open direct</a>
+  <button id="hidebar" class="ghost" type="button" aria-label="Hide top bar">⌃</button>
+</header>
+<button id="showbar" type="button" aria-label="Show top bar">⌄</button>
+<main id="stage">
+  <iframe id="app" title="Agent Zero" src="https://ideal-trout-qvxjg6qpp6vpf9vg5-5080.app.github.dev/"
+    allow="microphone; camera; clipboard-read; clipboard-write; fullscreen" allowfullscreen></iframe>
+  <div id="loading" role="status">
+    <div class="spin" aria-hidden="true"></div>
+    <p><strong>Loading Agent Zero…</strong></p>
+    <p class="small">Filling your whole phone screen. If this stays blank, the app below will show you the direct button.</p>
+  </div>
+  <div id="fallback" role="alert">
+    <p><strong>Agent Zero did not load inside Telegram.</strong></p>
+    <p class="small">That usually means its Codespace port is still private, or the Codespace is stopped. You are not stuck — tap below to open Agent Zero direct, full screen in your browser.</p>
+    <a class="bigbtn" id="fallbackOpen" href="https://ideal-trout-qvxjg6qpp6vpf9vg5-5080.app.github.dev/" target="_blank" rel="noopener">Open Agent Zero direct</a>
+    <button class="bigbtn ghost" id="fallbackRetry" type="button">Try loading here again</button>
+    <p class="small">Bot: @Alienspacecraftbot</p>
+  </div>
+</main>
 <script>
-var tg=window.Telegram&&window.Telegram.WebApp;
-if(tg){tg.ready();tg.expand();if(tg.MainButton){tg.MainButton.setText('Open Agent Zero');tg.MainButton.show();tg.MainButton.onClick(function(){tg.openLink('https://ideal-trout-qvxjg6qpp6vpf9vg5-5080.app.github.dev/');});}}
+(function(){
+  var APP_URL='https://ideal-trout-qvxjg6qpp6vpf9vg5-5080.app.github.dev/';
+  var tg=window.Telegram&&window.Telegram.WebApp;
+  function applyTheme(){
+    if(!tg||!tg.themeParams)return;
+    var p=tg.themeParams,r=document.documentElement.style;
+    if(p.bg_color)r.setProperty('--bg',p.bg_color);
+    if(p.text_color)r.setProperty('--text',p.text_color);
+    if(p.hint_color)r.setProperty('--hint',p.hint_color);
+    if(p.button_color)r.setProperty('--btn',p.button_color);
+    if(p.button_text_color)r.setProperty('--btn-text',p.button_text_color);
+    try{if(tg.setHeaderColor&&p.bg_color)tg.setHeaderColor(p.bg_color);}catch(e){}
+    try{if(tg.setBackgroundColor&&p.bg_color)tg.setBackgroundColor(p.bg_color);}catch(e){}
+  }
+  if(tg){
+    try{tg.ready();}catch(e){}
+    try{tg.expand();}catch(e){}
+    try{if(tg.requestFullscreen)tg.requestFullscreen();}catch(e){}
+    try{if(tg.disableVerticalSwipes)tg.disableVerticalSwipes();}catch(e){}
+    applyTheme();
+    try{tg.onEvent('themeChanged',applyTheme);}catch(e){}
+    try{tg.onEvent('viewportChanged',fit);}catch(e){}
+    try{tg.onEvent('safeAreaChanged',fit);}catch(e){}
+    try{tg.onEvent('contentSafeAreaChanged',fit);}catch(e){}
+  }
+  // Keyboard-friendly sizing: track the visible viewport so the
+  // Agent Zero composer is not hidden behind the phone keyboard.
+  function fit(){
+    var h=window.innerHeight;
+    if(window.visualViewport&&window.visualViewport.height)h=window.visualViewport.height;
+    if(tg&&tg.viewportStableHeight)h=Math.min(h,tg.viewportStableHeight||h);
+    document.documentElement.style.setProperty('--app-h',h+'px');
+    window.scrollTo(0,0);
+  }
+  fit();
+  window.addEventListener('resize',fit);
+  window.addEventListener('orientationchange',function(){setTimeout(fit,60);setTimeout(fit,350);});
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize',fit);
+    window.visualViewport.addEventListener('scroll',fit);
+  }
+  document.addEventListener('touchmove',function(e){
+    if(e.target===document.body)e.preventDefault();
+  },{passive:false});
+
+  var frame=document.getElementById('app');
+  var loading=document.getElementById('loading');
+  var fallback=document.getElementById('fallback');
+  var loaded=false,timer=null;
+  function armFallback(){
+    clearTimeout(timer);
+    timer=setTimeout(function(){
+      if(!loaded){loading.style.display='none';fallback.style.display='flex';}
+    },12000);
+  }
+  frame.addEventListener('load',function(){
+    // Cross-origin: a load event also fires for some blocked pages,
+    // so only treat it as good after a short settle, and keep the
+    // fallback reachable from the top bar / retry at all times.
+    loaded=true;
+    setTimeout(function(){loading.style.display='none';fallback.style.display='none';},400);
+    clearTimeout(timer);
+    // If the frame was blocked, some browsers fire load with about:blank.
+    try{
+      var href=frame.contentWindow&&frame.contentWindow.location.href;
+      if(href==='about:blank'){loaded=false;loading.style.display='none';fallback.style.display='flex';}
+    }catch(e){/* cross-origin loaded page: expected */}
+  });
+  armFallback();
+
+  function reload(){
+    loaded=false;fallback.style.display='none';loading.style.display='flex';
+    frame.src=APP_URL+(APP_URL.indexOf('?')>-1?'&':'?')+'r='+Date.now();
+    armFallback();
+  }
+  document.getElementById('reload').addEventListener('click',reload);
+  document.getElementById('fallbackRetry').addEventListener('click',reload);
+
+  function openDirect(e){
+    if(tg&&tg.openLink){e.preventDefault();tg.openLink(APP_URL);}
+  }
+  document.getElementById('openDirect').addEventListener('click',openDirect);
+  document.getElementById('fallbackOpen').addEventListener('click',openDirect);
+
+  var bar=document.getElementById('bar'),show=document.getElementById('showbar');
+  document.getElementById('hidebar').addEventListener('click',function(){
+    bar.classList.add('hidden');show.classList.add('on');setTimeout(fit,280);
+  });
+  show.addEventListener('click',function(){
+    bar.classList.remove('hidden');show.classList.remove('on');setTimeout(fit,280);
+  });
+})();
 </script>
 </body>
 </html>
