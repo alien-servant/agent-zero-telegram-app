@@ -872,8 +872,8 @@ function deviceInfo(){
 $("decline").onclick=()=>{$("gate_msg").textContent="You have not entered. Tap Accept to enter, or close this page.";};
 $("accept").onclick=()=>{tg();deviceInfo();$("gate").classList.add("hidden");$("app").removeAttribute("aria-hidden");setStatus("Connected. Device info shown below. Pick an OS file or run the test OS.");};
 function testFloppy(){
- const u=new Uint8Array(1474560),code=[0xFC,0xBE,0x12,0x7C,0xAC,0x84,0xC0,0x74,0x06,0xB4,0x0E,0xCD,0x10,0xEB,0xF3,0xF4,0xEB,0xFD];
- u.set(code,0);const msg="OS DEVICE WORKS! Your uploaded OS runs here.\r\n";for(let i=0;i<msg.length;i++)u[18+i]=msg.charCodeAt(i);
+ const u=new Uint8Array(1474560),code=[0x31,0xc0,0x8e,0xd8,0xfc,0xbe,0x16,0x7c,0xac,0x84,0xc0,0x74,0x6,0xb4,0xe,0xcd,0x10,0xeb,0xf5,0xf4,0xeb,0xfd];
+ u.set(code,0);const msg="OS DEVICE WORKS! Your uploaded OS runs here.\r\n";for(let i=0;i<msg.length;i++)u[22+i]=msg.charCodeAt(i);
  u[510]=0x55;u[511]=0xAA;return u.buffer;
 }
 async function boot(drive,buffer,label){
