@@ -889,11 +889,11 @@ async function boot(drive,buffer,label){
 }
 function stopEmu(){if(emu){try{emu.stop();emu.destroy();}catch(e){}emu=null;}}
 $("test").onclick=()=>boot("fda",testFloppy(),"test OS");
-const PRESET={freedos:["fda","images/freedos722.img","FreeDOS"],kolibri:["fda","images/kolibri.img","KolibriOS"],linux:["cdrom","images/linux.iso","Buildroot Linux"],openbsd:["fda","images/openbsd-floppy.img","OpenBSD"]};
+const PRESET={freedos:["fda","images/freedos722.img",2,"FreeDOS"],kolibri:["fda","images/kolibri.img",3,"KolibriOS"],linux:["cdrom","images/linux.iso",10,"Buildroot Linux"],openbsd:["fda","images/openbsd-floppy.img",3,"OpenBSD"]};
 document.querySelectorAll("[data-os]").forEach(b=>b.onclick=async()=>{
  const k=b.dataset.os; if(k==="test"){boot("fda",testFloppy(),"test OS");return;}
- const [drive,url,label]=PRESET[k]; setStatus("Loading "+label+" …");
- try{const r=await fetch(url); if(!r.ok)throw new Error("HTTP "+r.status); boot(drive,await r.arrayBuffer(),label);}
+ const [drive,url,n,label]=PRESET[k]; setStatus("Loading "+label+" …");
+ try{let txt="";for(let i=0;i<n;i++){const r=await fetch(url+".b64."+i);if(!r.ok)throw new Error("HTTP "+r.status);txt+=await r.text();setStatus("Loading "+label+" "+(i+1)+"/"+n+" …");}boot(drive,b64buf(txt),label);}
  catch(e){setStatus("Could not load "+label+": "+e.message);}
 });
 $("run").onclick=async()=>{
